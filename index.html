@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경북교육청 AI 활용 프롬프트 실습</title>
+<meta name="description" content="경상북도교육청 행정직 AI 활용 역량강화 연수 프롬프트 실습 페이지">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', system-ui, sans-serif;
+    background: #f5f7fa;
+    color: #1a2332;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+    color: white;
+    padding: 32px 20px 28px;
+    text-align: center;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    opacity: 0.85;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+  .header .desc {
+    font-size: 14px;
+    opacity: 0.9;
+    margin: 0;
+  }
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  .intro {
+    background: #e8f0fe;
+    border-left: 4px solid #2c5282;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: #1a3a5f;
+    line-height: 1.7;
+  }
+  .intro strong { color: #1e3a5f; font-weight: 600; }
+  .card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    overflow: hidden;
+    border: 1px solid #e5e8ed;
+  }
+  .card-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8f0fe;
+    color: #1e3a5f;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .badge-icon {
+    width: 14px; height: 14px;
+    display: inline-block;
+  }
+  .card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: #1a2332;
+    letter-spacing: -0.01em;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: #5a6477;
+    margin: 0;
+    line-height: 1.6;
+  }
+  .prompt-wrap {
+    position: relative;
+    padding: 16px 20px 20px;
+  }
+  .prompt-box {
+    background: #1e2530;
+    color: #e8ecf1;
+    padding: 16px 18px;
+    border-radius: 8px;
+    font-family: 'D2Coding', 'Consolas', 'Menlo', 'Monaco', monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+    margin: 0;
+  }
+  .prompt-box .highlight-yellow { color: #ffd866; }
+  .prompt-box .highlight-green { color: #a5e075; }
+  .prompt-box .highlight-blue { color: #7dd3fc; }
+  .prompt-box .highlight-orange { color: #ffa07a; }
+  .prompt-box .highlight-red { color: #ff8a80; }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #2c5282;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    margin-top: 12px;
+  }
+  .copy-btn:hover {
+    background: #1e3a5f;
+    transform: translateY(-1px);
+  }
+  .copy-btn:active { transform: translateY(0); }
+  .copy-btn.copied {
+    background: #2f855a;
+  }
+  .copy-btn svg { width: 14px; height: 14px; }
+  .tip {
+    margin: 0 20px 18px;
+    padding: 10px 14px;
+    background: #fff8e1;
+    border-left: 3px solid #f59e0b;
+    border-radius: 4px;
+    font-size: 12.5px;
+    color: #78532b;
+    line-height: 1.6;
+  }
+  .tip strong { color: #5a3e1a; font-weight: 600; }
+
+  /* Submission section */
+  .submit-section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px 20px;
+    margin-top: 32px;
+    border: 1px solid #e5e8ed;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .submit-section h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    color: #1a2332;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .submit-steps {
+    counter-reset: step;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+  }
+  .submit-steps li {
+    counter-increment: step;
+    padding: 8px 0 8px 36px;
+    position: relative;
+    font-size: 14px;
+    color: #2c3a4f;
+    line-height: 1.6;
+  }
+  .submit-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 7px;
+    width: 24px; height: 24px;
+    background: #2c5282;
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .padlet-control {
+    background: #f5f7fa;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .padlet-control label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2c3a4f;
+    margin-bottom: 8px;
+  }
+  .padlet-input-wrap {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .padlet-input-wrap input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: white;
+  }
+  .padlet-input-wrap input:focus {
+    outline: none;
+    border-color: #2c5282;
+    box-shadow: 0 0 0 3px rgba(44,82,130,0.12);
+  }
+  .padlet-input-wrap button {
+    background: #2c5282;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .padlet-input-wrap button:hover { background: #1e3a5f; }
+  .padlet-display {
+    display: none;
+    margin-top: 18px;
+    padding: 18px;
+    background: #f0f7ff;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .padlet-display.active { display: block; }
+  .padlet-display .qr-wrap {
+    background: white;
+    padding: 12px;
+    display: inline-block;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border: 1px solid #d0deef;
+  }
+  .padlet-display .qr-wrap img { display: block; width: 180px; height: 180px; }
+  .padlet-display .padlet-url-display {
+    font-size: 13px;
+    color: #2c5282;
+    word-break: break-all;
+    margin: 8px 0 12px;
+    font-family: 'Consolas', monospace;
+  }
+  .padlet-display .open-btn {
+    display: inline-block;
+    background: #2c5282;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .padlet-display .open-btn:hover { background: #1e3a5f; }
+
+  .footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 12px;
+    color: #8a96aa;
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .header { padding: 24px 16px 22px; }
+    .header h1 { font-size: 22px; }
+    .container { padding: 16px 12px 40px; }
+    .card-header { padding: 14px 16px 12px; }
+    .prompt-wrap { padding: 12px 16px 16px; }
+    .prompt-box { font-size: 12.5px; padding: 14px; }
+    .card h2 { font-size: 16px; }
+    .submit-section { padding: 20px 16px; }
+  }
+
+  /* Print/screenshot friendly */
+  @media print {
+    .copy-btn, .padlet-control { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="subtitle">2부. 직급별 핵심 업무 시나리오 실습</div>
+  <h1>AI 활용 프롬프트 실습</h1>
+  <p class="desc">경상북도교육청 행정직 AI 활용 역량강화 연수</p>
+</header>
+
+<div class="container">
+
+  <div class="intro">
+    아래 카드의 <strong>복사</strong> 버튼을 눌러 프롬프트를 클립보드에 담은 뒤, 사용 중인 AI 서비스(<strong>웍스 AI</strong>, Claude, ChatGPT 등)에 붙여넣어 실습하세요.
+    실습 결과 화면을 캡쳐하여 페이지 하단의 <strong>패들렛</strong>에 개별 제출합니다.
+  </div>
+
+  <!-- Card 1 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        실습 1 · AI 대화 활용
+      </span>
+      <h2>교육 정책 관련 검색</h2>
+      <p class="card-desc">최신 교육 정책이나 타 기관 우수 사례를 검색·요약하여 업무에 적용할 점을 도출합니다.</p>
+    </div>
+    <div class="prompt-wrap">
+      <pre class="prompt-box" id="prompt-1">오늘 기준 '<span class="highlight-yellow">공무원 적극행정 사례</span>'와 관련해
+
+- 국내 교육청의 우수사례 5개를 <span class="highlight-green">웹검색으로 요약</span>하고,
+- 각 항목마다 <span class="highlight-blue">핵심 한줄 + 출처 URL 1개</span>를 작성해줘.</pre>
+      <button class="copy-btn" data-target="prompt-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-label">프롬프트 복사</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        실습 2 · 문서 톤 변환
+      </span>
+      <h2>중재자로서의 글쓰기</h2>
+      <p class="card-desc">담당 업무 내용을 대상자별(학부모/SMS/공문체)로 톤을 다르게 변환합니다.</p>
+    </div>
+    <div class="prompt-wrap">
+      <pre class="prompt-box" id="prompt-2">나는 학교 회계담당자야. 아래 내용을 <span class="highlight-blue">3가지 버전으로 변환</span>해줘.
+
+1) <span class="highlight-orange">학부모 대상 가정통신문</span> - 학부모 우려를 충분히 공감하는 어조, 쉬운 말로.
+2) <span class="highlight-green">SMS 문구</span> - 중요 내용 포함, 간결하게
+3) <span class="highlight-red">교육청 보고용 공문체</span> - 공문서 작성 서식에 맞게.
+
+[원문] 수학여행비 징수와 관련하여 아래와 같이 안내드립니다. 금번 수학여행은 교육과정과 연계된 체험활동으로, 학생들의 안전하고 원활한 운영을 위해 사전에 경비를 징수하고자 합니다.....</pre>
+      <button class="copy-btn" data-target="prompt-2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-label">프롬프트 복사</span>
+      </button>
+    </div>
+    <div class="tip">
+      <strong>💡 실습 포인트:</strong> 3가지 버전을 비교해보세요. 같은 내용이라도 대상에 따라 톤과 강조점이 달라지는 것이 중재적 문서 작성 능력입니다.
+    </div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        실습 3 · 나의 글쓰기 비서
+      </span>
+      <h2>민원 대응 — 중재자로서의 이메일</h2>
+      <p class="card-desc">학부모가 "자녀 물건 분실로 CCTV 영상 확인 요청" 민원을 제기한 상황. 공감하면서도 CCTV 열람 규정을 명확히 전달합니다.</p>
+    </div>
+    <div class="prompt-wrap">
+      <pre class="prompt-box" id="prompt-3">나는 학교 CCTV 담당자야. 학부모가 아래와 같은 사유로 CCTV 열람을 요청했어.
+
+<span class="highlight-yellow">[학부모 요청 요약]</span>
+1. "우리아이가 복도에 있던 휴대폰을 분실하였습니다."
+2. "이에 따라 누가 가져갔는지 CCTV를 확인하고 싶습니다"
+
+<span class="highlight-blue">이 학부모에게 보내는 이메일을 작성해줘.</span>
+# 작성 원칙
+- 학부모의 요청에 <span class="highlight-green">**충분히 공감하는 문장으로 시작**</span>하고
+- CCTV 열람 요청에 대해 <span class="highlight-green">**구체적인 열람 기준**</span>을 설명하고
+- 다른 학생이 찍혀 있을 경우 처리 방법을 포함한 절차를 <span class="highlight-green">**명확하게**</span> 전달하고
+- 톤: 따뜻하고 신뢰감 있는 담당자의 어조로 작성</pre>
+      <button class="copy-btn" data-target="prompt-3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-label">프롬프트 복사</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 4 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        실습 4 · 나의 일정관리 비서
+      </span>
+      <h2>구글 캘린더 연동 브리핑</h2>
+      <p class="card-desc">웍스 AI &gt; 나만의 에이전트 만들기 &gt; 구글 캘린더 연동 후 사용</p>
+    </div>
+    <div class="prompt-wrap">
+      <pre class="prompt-box" id="prompt-4"><span class="highlight-yellow">이번주 일정에 대하여 브리핑 해줘.</span>
+
+# 출력 형식
+- 전체 일정: 날짜별 한 줄 요약
+- 주의사항: 종일 일정 충돌 여부, 전날 자료 준비 필요 일정, 시간 중복 가능성 등을 점검하여 안내</pre>
+      <button class="copy-btn" data-target="prompt-4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-label">프롬프트 복사</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 5 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 7v3l8 4 8-4V7"/><path d="M12 21v-7"/></svg>
+        실습 5 · 나의 법령 비서
+      </span>
+      <h2>국가법령정보 연동 질의</h2>
+      <p class="card-desc">웍스 AI &gt; 나만의 에이전트 만들기 &gt; 국가법령정보 연동 후 사용</p>
+    </div>
+    <div class="prompt-wrap">
+      <pre class="prompt-box" id="prompt-5"><span class="highlight-yellow">방과후 학교 지도 수당과 초과근무 수당을 하루에 같이 받을 수 있어? 관련 법 조항 함께 알려줘.</span>
+
+# 답변 원칙
+- 관련 법령 원문 인용 포함
+- 해당 조문 URL 첨부
+- 실무 적용 시 유의점 안내</pre>
+      <button class="copy-btn" data-target="prompt-5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-label">프롬프트 복사</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Submission section -->
+  <div class="submit-section">
+    <h3>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2c5282" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      실습 결과 제출 안내
+    </h3>
+
+    <ol class="submit-steps">
+      <li>위 카드에서 실습할 프롬프트를 <strong>복사</strong>합니다.</li>
+      <li>사용 중인 AI 서비스(웍스 AI 등)에 붙여넣고 결과를 확인합니다.</li>
+      <li>결과 화면을 <strong>캡쳐</strong>합니다. (PC: 화면 캡쳐 / 모바일: 스크린샷)</li>
+      <li>아래 <strong>패들렛</strong> 링크 또는 QR을 통해 개별 제출합니다.</li>
+    </ol>
+
+    <div class="padlet-control">
+      <label for="padlet-url">📌 강사 안내: 패들렛 URL을 입력하면 연수생용 링크와 QR이 자동 생성됩니다.</label>
+      <div class="padlet-input-wrap">
+        <input type="url" id="padlet-url" placeholder="예: https://padlet.com/your-padlet">
+        <button onclick="generatePadlet()">생성</button>
+      </div>
+    </div>
+
+    <div class="padlet-display" id="padlet-display">
+      <div class="qr-wrap">
+        <img id="qr-image" src="" alt="패들렛 QR 코드">
+      </div>
+      <div class="padlet-url-display" id="padlet-url-display"></div>
+      <a class="open-btn" id="padlet-link" href="#" target="_blank" rel="noopener">패들렛 열기 →</a>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  경상북도교육청 · AI 활용 역량강화 연수 · 2부 직급별 실습
+</div>
+
+<script>
+  // Copy functionality
+  document.querySelectorAll('.copy-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var targetId = btn.getAttribute('data-target');
+      var el = document.getElementById(targetId);
+      if (!el) return;
+      var text = el.innerText; // strips HTML spans, keeps newlines
+      var label = btn.querySelector('.btn-label');
+      var original = label.textContent;
+
+      function showSuccess() {
+        label.textContent = '✓ 복사 완료';
+        btn.classList.add('copied');
+        setTimeout(function() {
+          label.textContent = original;
+          btn.classList.remove('copied');
+        }, 1600);
+      }
+      function showFail() {
+        label.textContent = '복사 실패';
+        setTimeout(function() { label.textContent = original; }, 1600);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showSuccess).catch(function() {
+          fallbackCopy(text, showSuccess, showFail);
+        });
+      } else {
+        fallbackCopy(text, showSuccess, showFail);
+      }
+    });
+  });
+
+  function fallbackCopy(text, ok, fail) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok();
+    } catch (e) { fail(); }
+  }
+
+  // Padlet URL + QR
+  function generatePadlet() {
+    var input = document.getElementById('padlet-url');
+    var url = input.value.trim();
+    if (!url) { alert('패들렛 URL을 입력해주세요.'); return; }
+    if (!/^https?:\/\//i.test(url)) { url = 'https://' + url; }
+
+    var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=' + encodeURIComponent(url);
+
+    document.getElementById('qr-image').src = qrUrl;
+    document.getElementById('padlet-url-display').textContent = url;
+    document.getElementById('padlet-link').href = url;
+    document.getElementById('padlet-display').classList.add('active');
+
+    // Save to localStorage for persistence
+    try { localStorage.setItem('gyeongbuk_padlet_url', url); } catch (e) {}
+  }
+
+  // Auto-restore saved padlet URL
+  (function() {
+    try {
+      var saved = localStorage.getItem('gyeongbuk_padlet_url');
+      if (saved) {
+        document.getElementById('padlet-url').value = saved;
+        generatePadlet();
+      }
+    } catch (e) {}
+  })();
+
+  // Enter key support
+  document.getElementById('padlet-url').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') generatePadlet();
+  });
+</script>
+
+</body>
+</html>
